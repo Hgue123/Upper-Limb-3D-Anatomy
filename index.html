@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Upper Limb 3D — Interactive Muscle Atlas</title>
+  <meta name="description" content="Interactive 3D atlas of the shoulder, arm, forearm and hand muscles. Click any muscle, contract it, and watch how movements are produced." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=20" />
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body class="dark">
+  <div id="viewport"></div>
+  <div id="labels"></div>
+  <div id="tooltip" class="hidden"></div>
+
+  <!-- Left panel -->
+  <aside id="sidebar">
+    <header class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 3c2 3 2 6 1 9-1 3 0 6 3 9M14 3c-1 3 0 5 2 7s3 6 1 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div>
+        <h1>Upper Limb</h1>
+        <p>Interactive 3D muscle atlas — left shoulder, arm & hand</p>
+      </div>
+      <button id="collapse" class="icon-btn" title="Hide panel">«</button>
+    </header>
+    <nav class="pages"><a href="index.html" class="on">Full limb</a><a href="forearm.html">Forearm muscles</a></nav>
+    <nav class="tabs">
+      <button data-tab="explore" class="active">Explore</button>
+      <button data-tab="moves">Movements</button>
+      <button data-tab="pose">Pose</button>
+      <button data-tab="quiz">Quiz</button>
+    </nav>
+
+    <section id="tab-explore" class="tab active">
+      <input id="search" type="search" placeholder="Search muscles, nerves, bones…" autocomplete="off" />
+      <div class="chips" id="layers"></div>
+      <div class="control">
+        <label>Dissection depth <span id="depthVal">Superficial</span></label>
+        <input id="depth" type="range" min="0" max="3" step="1" value="0" />
+      </div>
+      <div class="control">
+        <label>Muscle opacity <span id="opVal">100%</span></label>
+        <input id="opacity" type="range" min="10" max="100" step="5" value="100" />
+      </div>
+      <div class="control">
+        <label>Menus see-through over the arm <span id="stVal">75%</span></label>
+        <input id="seeThru" type="range" min="0" max="100" step="5" value="75" />
+      </div>
+      <div class="row-btns">
+        <button id="relaxAll" class="btn ghost">Relax all</button>
+        <button id="showAll" class="btn ghost">Show all</button>
+      </div>
+      <div id="activeList"></div>
+      <div id="muscleList" class="list"></div>
+    </section>
+
+    <section id="tab-moves" class="tab">
+      <p class="hint">Pick a movement: the muscles that aren't involved fade out, and the ones doing the work glow and are listed with their role.</p>
+      <div class="legend">
+        <span><i class="dot P"></i>Prime mover</span><span><i class="dot S"></i>Synergist</span><span><i class="dot F"></i>Stabiliser</span><span><i class="dot A"></i>Antagonist</span>
+      </div>
+      <div id="moveDetail" class="hidden"></div>
+      <div id="moveList"></div>
+    </section>
+
+    <section id="tab-pose" class="tab">
+      <p class="hint">Drag any joint yourself. Below the sliders you'll see which muscles would produce the pose you've made.</p>
+      <div id="poseSliders"></div>
+      <button id="poseReset" class="btn ghost wide">Reset to anatomical position</button>
+      <h3 class="sub">Muscles that produce this pose</h3>
+      <div id="poseMuscles" class="hint">Move a slider to see the muscles responsible.</div>
+    </section>
+
+    <section id="tab-quiz" class="tab">
+      <div class="quiz-modes">
+        <button class="btn" data-quiz="name">Name it</button>
+        <button class="btn" data-quiz="find">Find it</button>
+        <button class="btn" data-quiz="action">What does it do?</button>
+        <button class="btn" data-quiz="nerve">Nerve supply</button>
+      </div>
+      <div id="quizBox" class="quiz-box"><p class="hint">Choose a quiz mode. Your score and streak are tracked below.</p></div>
+      <div class="score"><span>Score <b id="qScore">0</b>/<b id="qTotal">0</b></span><span>Streak <b id="qStreak">0</b> 🔥</span></div>
+    </section>
+  </aside>
+  <button id="expand" class="icon-btn hidden" title="Show panel">»</button>
+
+  <!-- Right info card -->
+  <aside id="info" class="hidden"></aside>
+
+  <!-- Movement HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top"><b id="hudTitle"></b><span id="hudPhase"></span></div>
+    <div class="bar"><div id="hudBar"></div></div>
+    <div class="hud-btns">
+      <button id="hudPlay" class="icon-btn" title="Play / pause">❚❚</button>
+      <button id="hudSpeed" class="btn ghost small">1×</button>
+      <label class="tog"><input type="checkbox" id="hudFade" checked /> Fade others</label>
+      <label class="tog"><input type="checkbox" id="hudLabels" checked /> Labels</label>
+      <button id="hudExit" class="btn ghost small">Exit ✕</button>
+    </div>
+  </div>
+
+  <!-- Orientation controls -->
+  <div id="orient">
+    <span class="olabel">Head points</span>
+    <button data-head="up" class="on" title="Head toward the top of the screen">↑</button>
+    <button data-head="left" title="Head toward the left">←</button>
+    <button data-head="right" title="Head toward the right">→</button>
+    <button data-head="down" title="Head toward the bottom (upside-down)">↓</button>
+    <span class="sep"></span>
+    <button id="rollL" title="Roll 90° counter-clockwise  ( [ )">↺ 90°</button>
+    <button id="rollR" title="Roll 90° clockwise  ( ] )">↻ 90°</button>
+    <button id="flipBtn" title="Look from the opposite side">⇄ Flip</button>
+    <span class="sep"></span>
+    <span class="ohelp" title="Drag: rotate freely in any direction&#10;Right-drag (or two-finger drag): pan&#10;Scroll / pinch: zoom toward the cursor&#10;Q / E: fine roll · [ / ]: roll 90°">ⓘ Controls</span>
+  </div>
+
+  <!-- Bottom-right view controls -->
+  <div id="views">
+    <button data-view="front">Front</button>
+    <button data-view="back">Back</button>
+    <button data-view="side">Side</button>
+    <button data-view="top">Top</button>
+    <button data-view="hand">Hand</button>
+    <button data-view="shoulder">Shoulder</button>
+    <span class="sep"></span>
+    <button id="labelsBtn" title="Toggle labels">Labels</button>
+    <button id="themeBtn" title="Light / dark">◐</button>
+  </div>
+
+  <div id="loading"><div class="spinner"></div><p>Building the upper limb…</p></div>
+
+  <script src="js/tube.js?v=20"></script>
+  <script src="js/skeleton.js?v=20"></script>
+  <script src="js/data-muscles.js?v=20"></script>
+  <script src="js/data-movements.js?v=20"></script>
+  <script src="js/data-neuro.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
+</body>
+</html>
