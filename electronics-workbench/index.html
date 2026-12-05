@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electronics Workbench</title>
+  <meta name="description" content="A free-build 3D electronics workbench: boards, breadboards, sensors, displays, motors and instruments, wired pin to pin and simulated.">
+  <link rel="stylesheet" href="css/bench.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="#"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Electronics Workbench</span></a>
+    <p class="head-note">Free build · <span id="part-count"></span> parts · nothing to install</p>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow"><span>01</span>WORKBENCH</p>
+      <h1>Build anything on the bench</h1>
+      <p class="lede">Put boards, breadboards and parts on the mat, run jumper wires from pin to pin and press <b>Run</b>. Every resistor, LED, transistor and chip is simulated, so meters read real voltages and mistakes show up before they cost you a part.</p>
+      <ul class="points">
+        <li><b>Every part you need</b><span>Microcontrollers, power, passives, semiconductors, chips, sensors, displays, motors, radios and bench instruments.</span></li>
+        <li><b>Real wiring</b><span>Click a pin, click another. Drop parts on a breadboard and they plug in. The bench checks every connection.</span></li>
+        <li><b>Room to work</b><span>Press Full screen in the toolbar to give the bench the whole display. Your build saves itself.</span></li>
+      </ul>
+    </section>
+    <section class="lab-card" id="lab"><div id="bench-root"></div></section>
+  </main>
+  <script type="module">
+    import { Bench } from './js/bench.js';
+    import { PARTS } from './js/parts.js';
+    document.getElementById('part-count').textContent = PARTS.length;
+    window.bench = new Bench(document.getElementById('bench-root'));
+  </script>
+  <noscript>The workbench needs JavaScript and WebGL.</noscript>
+</body>
+</html>
